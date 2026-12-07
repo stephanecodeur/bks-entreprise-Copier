@@ -16,30 +16,68 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-const navItems = [
-  { label: "Accueil", href: "/" },
-  { label: "À propos", href: "/a-propos" },
-  { label: "Nos Services", href: "/services", hasDropdown: true },
-  { label: "Immobilier", href: "/immobilier" },
-  { label: "Automobile", href: "/automobile", hasDropdown: true },
-  { label: "Recrutement", href: "/recrutement" },
-  { label: "Actualités", href: "/actualites" },
-  { label: "Contact", href: "/contact" },
-];
+import { useLanguage } from "./LanguageProvider";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [lang, setLang] = useState("FR");
+
+  const { lang, setLang } = useLanguage();
   const pathname = usePathname();
+
+  // Traductions du menu
+  const translations = {
+    FR: {
+      accueil: "Accueil",
+      apropos: "À propos",
+      services: "Nos Services",
+      immobilier: "Immobilier",
+      automobile: "Automobile",
+      recrutement: "Recrutement",
+      actualites: "Actualités",
+      contact: "Contact",
+      espaceClient: "Espace Client",
+      location: "Abidjan, Côte d'Ivoire",
+      menuOpen: "Ouvrir ou fermer le menu",
+    },
+
+    EN: {
+      accueil: "Home",
+      apropos: "About Us",
+      services: "Our Services",
+      immobilier: "Real Estate",
+      automobile: "Automotive",
+      recrutement: "Recruitment",
+      actualites: "News",
+      contact: "Contact",
+      espaceClient: "Client Area",
+      location: "Abidjan, Ivory Coast",
+      menuOpen: "Open or close menu",
+    },
+  };
+
+  const t = translations[lang];
+
+  // Liens de navigation
+  const navItems = [
+    { label: t.accueil, href: "/" },
+    { label: t.apropos, href: "/a-propos" },
+    { label: t.services, href: "/services", hasDropdown: true },
+    { label: t.immobilier, href: "/immobilier" },
+    { label: t.automobile, href: "/automobile", hasDropdown: true },
+    { label: t.recrutement, href: "/recrutement" },
+    { label: t.actualites, href: "/actualites" },
+    { label: t.contact, href: "/contact" },
+  ];
 
   return (
     <header className="w-full sticky top-0 z-50 shadow-sm">
 
-      {/* Topbar */}
+      {/* TOPBAR */}
       <div className="bg-[#071936] text-white text-xs py-2.5 px-4 border-b border-white/10">
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+
             <a
               href="tel:+2250707070707"
               className="flex items-center gap-1.5 hover:text-amber-400 transition"
@@ -58,16 +96,21 @@ export default function Header() {
 
             <span className="hidden sm:flex items-center gap-1.5 text-slate-200">
               <MapPin size={13} className="text-amber-400 shrink-0" />
-              <span>Abidjan, Côte d&apos;Ivoire</span>
+              <span>{t.location}</span>
             </span>
+
           </div>
 
           <div className="flex items-center gap-4 ml-auto">
+
+            {/* SELECTEUR DE LANGUE */}
             <div className="flex items-center gap-1.5 font-semibold">
+
               <button
                 type="button"
                 onClick={() => setLang("FR")}
-                className={`px-1.5 py-0.5 rounded transition ${
+                aria-pressed={lang === "FR"}
+                className={`px-2 py-1 rounded transition ${
                   lang === "FR"
                     ? "bg-amber-400 text-[#071936]"
                     : "text-slate-300 hover:text-white"
@@ -76,10 +119,13 @@ export default function Header() {
                 FR
               </button>
 
+              <span className="text-white/30">|</span>
+
               <button
                 type="button"
                 onClick={() => setLang("EN")}
-                className={`px-1.5 py-0.5 rounded transition ${
+                aria-pressed={lang === "EN"}
+                className={`px-2 py-1 rounded transition ${
                   lang === "EN"
                     ? "bg-amber-400 text-[#071936]"
                     : "text-slate-300 hover:text-white"
@@ -87,9 +133,12 @@ export default function Header() {
               >
                 EN
               </button>
+
             </div>
 
+            {/* RESEAUX SOCIAUX */}
             <div className="hidden md:flex items-center gap-2 text-xs">
+
               <a
                 href="#footer"
                 aria-label="Facebook"
@@ -113,16 +162,19 @@ export default function Header() {
               >
                 ig
               </a>
+
             </div>
+
           </div>
         </div>
       </div>
 
-      {/* Main Navbar */}
+      {/* MAIN NAVBAR */}
       <nav className="bg-white/95 backdrop-blur-md border-b border-slate-100">
+
         <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center gap-4">
 
-          {/* Logo officiel BKS */}
+          {/* LOGO BKS */}
           <Link
             href="/"
             onClick={() => setMobileMenuOpen(false)}
@@ -138,8 +190,9 @@ export default function Header() {
             />
           </Link>
 
-          {/* Desktop Links */}
+          {/* DESKTOP NAVIGATION */}
           <div className="hidden xl:flex items-center gap-6 text-sm font-semibold text-slate-700">
+
             {navItems.map((item) => {
               const isActive = pathname === item.href;
 
@@ -155,38 +208,51 @@ export default function Header() {
                   }`}
                 >
                   <span>{item.label}</span>
-                  {item.hasDropdown && <ChevronDown size={14} />}
+
+                  {item.hasDropdown && (
+                    <ChevronDown size={14} />
+                  )}
                 </Link>
               );
             })}
+
           </div>
 
-          {/* Espace Client */}
+          {/* ESPACE CLIENT */}
           <div className="hidden lg:flex items-center shrink-0">
+
             <Link
               href="/espace-client"
               className="flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-[#071936] font-bold text-sm py-2.5 px-5 rounded-full transition shadow-sm"
             >
               <User size={16} />
-              <span>Espace Client</span>
+              <span>{t.espaceClient}</span>
             </Link>
+
           </div>
 
-          {/* Mobile Menu Toggle */}
+          {/* MOBILE MENU TOGGLE */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label="Ouvrir ou fermer le menu"
+            aria-label={t.menuOpen}
             aria-expanded={mobileMenuOpen}
             className="xl:hidden p-2 rounded-lg text-[#0B254E] hover:bg-slate-100 transition"
           >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {mobileMenuOpen ? (
+              <X size={24} />
+            ) : (
+              <Menu size={24} />
+            )}
           </button>
+
         </div>
 
-        {/* Mobile Drawer */}
+        {/* MOBILE DRAWER */}
         <AnimatePresence>
+
           {mobileMenuOpen && (
+
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
@@ -194,7 +260,9 @@ export default function Header() {
               transition={{ duration: 0.25 }}
               className="xl:hidden bg-white border-t border-slate-100 overflow-hidden"
             >
+
               <div className="px-4 py-5 space-y-2">
+
                 {navItems.map((item) => {
                   const isActive = pathname === item.href;
 
@@ -215,20 +283,28 @@ export default function Header() {
                   );
                 })}
 
+                {/* MOBILE CLIENT BUTTON */}
                 <div className="pt-3">
+
                   <Link
                     href="/espace-client"
                     onClick={() => setMobileMenuOpen(false)}
                     className="w-full flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-500 text-[#071936] font-bold text-sm py-3 px-5 rounded-full transition"
                   >
                     <User size={16} />
-                    <span>Espace Client</span>
+                    <span>{t.espaceClient}</span>
                   </Link>
+
                 </div>
+
               </div>
+
             </motion.div>
+
           )}
+
         </AnimatePresence>
+
       </nav>
     </header>
   );
